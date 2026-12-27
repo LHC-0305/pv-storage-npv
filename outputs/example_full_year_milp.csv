@@ -1,0 +1,2 @@
+﻿solver,status,pv_kw,battery_kwh,pv_step_kw,battery_step_kwh,solve_seconds,annual_savings_cny,npv_cny,irr,lcoe_cny_per_kwh,battery_cycles_per_yr
+milp,0,1200.0,1800.0,100.0,300.0,35.099,1423779.11,10007937.86,0.226241,0.428466,406.4676

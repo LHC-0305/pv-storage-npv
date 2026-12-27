@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pv-storage-npv"
+version = "0.1.0"
+description = "Hourly PV + battery sizing and NPV/LCOE evaluation platform"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "pv-storage-npv contributors" }]
+dependencies = ["numpy>=1.26", "scipy>=1.11", "openpyxl>=3.1"]
+
+[project.optional-dependencies]
+app = ["pandas>=2.1", "plotly>=5.18", "streamlit>=1.49"]
+dev = ["pytest>=8.0", "requests>=2.31", "matplotlib>=3.8", "playwright>=1.40"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+

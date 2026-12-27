@@ -1,0 +1,6 @@
+-r requirements.txt
+pytest>=8.0
+requests>=2.31
+matplotlib>=3.8
+# 可选：重新生成 README 界面截图时需要
+playwright>=1.40
