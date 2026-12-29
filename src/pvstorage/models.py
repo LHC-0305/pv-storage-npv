@@ -97,12 +97,12 @@ class TechParams:
     """PV and battery technical / cost parameters (currency: CNY)."""
 
     pv_unit_cost: float = 3200.0          # CNY per kW installed
-    battery_unit_cost: float = 1000.0     # CNY per kWh installed
+    battery_unit_cost: float = 1000.0     # CNY per kWh initial installed capex (EPC/full-installation demo assumption, NOT cell/pack equipment price)
     performance_ratio: float = 0.82       # system losses excluding temperature effect
     temp_coeff_per_c: float = -0.004      # PV power temperature coefficient, 1/degC
     noct_c: float = 45.0                  # nominal operating cell temperature, degC
-    charge_efficiency: float = 0.95       # AC-to-battery efficiency
-    discharge_efficiency: float = 0.95    # battery-to-AC efficiency
+    charge_efficiency: float = 0.9219544457292887   # AC-to-battery efficiency; eta_c*eta_d = 0.85 AC round-trip efficiency (NREL ATB 2025)
+    discharge_efficiency: float = 0.9219544457292887  # battery-to-AC efficiency; sqrt(0.85) symmetric split of RTE=85%
     max_c_rate: float = 0.5               # charge/discharge power limit / nominal kWh
     soc_min: float = 0.10                 # lower SOC bound (fraction of nominal capacity)
     soc_max: float = 0.95                 # upper SOC bound

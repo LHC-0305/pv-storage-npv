@@ -102,3 +102,11 @@ __all__ = [
     "simulate_mpc",
     "synthesize_load",
 ]
+
+from .public_benchmarks import (  # noqa: E402,F401
+    RTE_CENTER,
+    tech_at_rte,
+    evaluate_rte_sensitivity,
+    evaluate_capex_anchors,
+    evaluate_life_augmentation,
+)

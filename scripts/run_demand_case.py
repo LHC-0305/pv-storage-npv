@@ -97,10 +97,14 @@ def main() -> None:
             f"| {opt_dem / 1e4:,.1f} | {npv / 1e4:,.1f} | {_fmt(None if irr is None else irr * 100, '.2f')} "
             f"| {cyc:,.0f} |"
         )
+    from pvstorage import evaluate_candidate, pv_yield_profile
+    from dataclasses import replace as _dc_replace
+    _py = pv_yield_profile(s.ghi_w_m2 if hasattr(s, 'ghi_w_m2') else base.ghi_w_m2, base.temp_c, base.tech) if 's' in locals() and hasattr(s, 'ghi_w_m2') else pv_yield_profile(base.ghi_w_m2, base.temp_c, base.tech)
+    no_demand_npv = evaluate_candidate(pv_kw=best.pv_kw, battery_kwh=best.battery_kwh, pv_yield=_py, load_kw=base.load_kw, price=base.price_profile, feed_in_price=base.tariff.feed_in_price, periods=base.period_profile, tech=base.tech, finance=base.finance, strategy="tou").npv
     lines += [
         "",
         f"- 无储能/光伏的基准需量电费为 **{s.baseline_demand_cost / 1e4:,.1f} 万元/年**（12 个月负荷峰值之和 × 40 元/kW·月）。",
-        f"- 网格 + 需量感知规则：NPV **{best.npv / 1e4:,.1f} 万元**（无需量电费基准 944.3 万元，+60.7 万元），"
+        f"- 网格 + 需量感知规则：NPV **{best.npv / 1e4:,.1f} 万元**（无需量电费基准 {no_demand_npv / 1e4:,.1f} 万元，较无需量基准提升 {(best.npv - no_demand_npv) / 1e4:+,.1f} 万元），"
         f"需量电费从 {s.baseline_demand_cost / 1e4:,.1f} 降至 {s.optimized_demand_cost / 1e4:,.1f} 万元/年，"
         f"需量节省 {(s.baseline_demand_cost - s.optimized_demand_cost) / 1e4:,.1f} 万元/年。",
     ]

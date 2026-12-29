@@ -220,6 +220,57 @@ def repo_extra_checks(data: dict) -> None:
         and abs(_r1 - _mv2["npv_with_batt_yuan"]) < 0.01
     )
     assert abs((_r1 - _r0) - _mv2["delta_npv_yuan"]) < 0.01 and (_r1 - _r0) < 0
+
+    # --- Public BESS parameter anchors & default AC RTE=85% reconciliation ---
+    import hashlib as _hl
+    from pvstorage.models import TechParams as _TP
+    from pvstorage import public_benchmarks as _pb
+
+    _tp_def = _TP()
+    _rt_rte = _tp_def.charge_efficiency * _tp_def.discharge_efficiency
+    assert abs(_rt_rte - 0.85) < 1e-12, f"默认 TechParams 交流往返效率应为 0.85，实得 {_rt_rte}"
+    assert abs(_tp_def.battery_calendar_life_years - 15.0) < 1e-12
+
+    _byid = {s["id"]: s for s in data["sources"]}
+    _mv_nrel = _byid["nrel_atb_2025_bess_rte_life"]["model_values"]
+    assert abs(_mv_nrel["ac_rte"] - _pb.RTE_CENTER) < 1e-12 and _mv_nrel["life_years"] == _pb.LIFE_BASE_YEARS
+    assert abs(_mv_nrel["fom_pct"] - _pb.NREL_FOM_PCT_OF_CAPEX) < 1e-12
+
+    _mv_sys = _byid["cnesa_2025_10_bess_system_price"]["model_values"]
+    assert abs(_mv_sys["system_4h_mean"] - _pb.CNESA_2025_10_SYSTEM["4h"]["mean"]) < 1e-9
+    assert abs(_mv_sys["system_2h_mean"] - _pb.CNESA_2025_10_SYSTEM["2h"]["mean"]) < 1e-9
+    _mv_epc = _byid["cnesa_2025_10_bess_epc_price"]["model_values"]
+    assert abs(_mv_epc["epc_4h_mean"] - _pb.CNESA_2025_10_EPC["4h"]["mean"]) < 1e-9
+    assert abs(_mv_epc["epc_2h_mean"] - _pb.CNESA_2025_10_EPC["2h"]["mean"]) < 1e-9
+
+    _mv_bn = _byid["bnef_2026_turnkey_storage_cost"]["model_values"]
+    assert abs(_mv_bn["china_turnkey_usd_kwh"] - _pb.BNEF_2026_TURNKEY["china"]) < 1e-9
+
+    _sc_def = _ld()
+    _py_def = _pv_y(_sc_def.ghi_w_m2, _sc_def.temp_c, _sc_def.tech)
+    _kw_b = {
+        "pv_kw": 1200.0, "pv_yield": _py_def, "load_kw": _sc_def.load_kw,
+        "price": _sc_def.price_profile, "feed_in_price": _sc_def.tariff.feed_in_price,
+        "periods": _sc_def.period_profile, "tech": _sc_def.tech, "finance": _sc_def.finance, "strategy": "tou",
+    }
+    _cand_b = _eval_c(battery_kwh=1800.0, **_kw_b)
+    _mv_b = _byid["beijing_demo_case_npv"]["model_values"]
+    assert abs(round(_cand_b.npv / 1e4, 1) - _mv_b["npv_wan_rounded"]) < 1e-9, "README/基准条目 NPV 与模型实时计算不一致"
+    assert abs(round(_cand_b.irr * 100, 2) - _mv_b["irr_pct_rounded"]) < 1e-9, "README/基准条目 IRR 与模型实时计算不一致"
+    _src_sha = _hl.sha256((ROOT / "src/pvstorage/public_benchmarks.py").read_bytes()).hexdigest()
+    assert _mv_b.get("benchmarks_src_sha256") == _src_sha, "public_benchmarks.py 已变动，请同步核对 manifest model_values 与 SHA-256"
+
+    # 政府公开文件与第三方统计锚点不得标注 CC 许可；待核验条目禁止 used_in_model=true
+    for _s in data["sources"]:
+        _lic = str(_s.get("license", ""))
+        _non_cc_prefixes = ("nrel_", "cnesa_", "bnef_", "cec_", "sungrow_", "gb_t_", "ndrc_", "jiangsu_", "cesa_")
+        if _s["id"].startswith(_non_cc_prefixes):
+            assert "CC BY" not in _lic and "Creative Commons" not in _lic, f"{_s['id']} license 不应标 CC BY"
+        if _s["verification_status"] == "待核验":
+            assert _s["used_in_model"] is False, f"{_s['id']} 待核验不得 used_in_model=true"
+
+    _readme_raw = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert _src_sha in _readme_raw, "README 手写锚点小节缺少 public_benchmarks.py 的 SHA-256 记录"
     # END extra handcheck hook
 
     # 本地 CSV 文件存在性、哈希、行数、字段、首尾时间戳与年用电对账
