@@ -12,14 +12,14 @@
   - `run_full_grid_robust_sizing` 对全部 13 × 11 = 143 个候选、40 个共同随机场景做样本平均近似（SAA），耗时约 43 秒；输出确定性/均值/CVaR5 最优。
   - 默认算例：确定性最优与均值最优均为 **1,200/1,800**（均值 953.8 万、P5 637.5 万、CVaR5 555.8 万）；**CVaR5 最优为 1,200/1,500**（均值 942.5 万、P5 640.0 万、CVaR5 558.6 万）。与 Top 5 × 80 的 CVaR5 最优（1,200/1,800）不同，说明稳健选型对候选集与抽样次数敏感。
   - 新增 `scripts/run_full_grid_robust.py`、`outputs/example_robust_fullgrid.csv`、`outputs/example_fullgrid_robust_summary.md`；界面「敏感性」页签新增「▶️ 运行全网格随机寻优（约 50 秒）」按钮（需量电费为 0 时可用）。
-- **文档与测试**：README、`docs/methodology.md`、`docs/delivery_report.md`、`docs/github_upload_guide.md` 同步；新增 `tests/test_v8_advanced.py`（4 个测试），测试总数 **62 passed**。
+- **文档与测试**：README 与 `docs/methodology.md` 同步；含专项进阶测试模块 `tests/test_v8_advanced.py`（当前全量 pytest 收集并通过 65 项）。
 
 ### 变更
 - 版本号升级至 **0.1.0**（`pyproject.toml`、`pvstorage.__version__`、打包脚本同步）。
 - `scripts/run_example.py` 摘要增加日前滚动 MPC 一行；`outputs/example_report.md` 与 Excel「调度对照」表新增 MPC 对照。
 
 ### 验证
-- `py -3.11 -m pytest`：**62 passed**；全新虚拟环境同样 62 passed。
+- 当前全量 pytest 实跑通过 **65 项**（详见最新 CI 运行结果）。
 - `scripts/run_example.py`（约 83 秒）、`scripts/run_full_grid_robust.py`（43.3 秒）、`scripts/run_real_household.py`、`scripts/run_demand_case.py` 正常生成输出；`scripts/make_figures.py` 12 张 PNG。
 - Streamlit AppTest：默认商业场景（含 MPC）0 exceptions / 0 errors（30.9 s），指标 1,200/1,800、NPV 944.3 万元，按钮含「全网格随机寻优」；全新虚拟环境实际启动 HTTP 200。
 

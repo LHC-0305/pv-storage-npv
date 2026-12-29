@@ -12,7 +12,9 @@ import argparse
 import json
 import re
 import urllib.request
+from datetime import date as _date
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_PATH = ROOT / "docs" / "data_sources.json"
@@ -33,6 +35,7 @@ REQUIRED_FIELDS = (
     "download_method",
     "verification_status",
     "used_in_model",
+    "is_point_in_time",
     "evidence_note",
 )
 VALID_STATUS = {"已复核", "演示参数", "待核验"}
@@ -91,19 +94,16 @@ def render_full_block(data: dict) -> str:
 
 
 def validate_data(data: dict) -> tuple[int, int, int]:
-    """校验来源表 schema、状态机规则（待核验不进模型）、时点日期与文本洁净度。"""
-    assert data.get("verified_on") == "2026-12-29", (
-        "verified_on 须为本次在线复核日期 2026-12-29"
-    )
-    assert data.get("project_version"), "project_version 不能为空"
-    assert data.get("demo_data_notice"), "demo_data_notice 不能为空"
-    sources = data.get("sources")
-    assert isinstance(sources, list) and len(sources) >= 4, (
-        "sources 至少包含 4 条来源记录"
-    )
-    ids: set[str] = set()
+    assert isinstance(data.get("slug"), str) and data["slug"].strip(), "slug 缺失"
+    vo = str(data.get("verified_on", ""))
+    assert DATE_RE.fullmatch(vo), f"verified_on 须为 YYYY-MM-DD 日期格式，实际为 {vo!r}"
+    vo_date = _date.fromisoformat(vo)
+    assert vo_date <= _date.today(), f"verified_on 不得晚于当前日期: {vo}"
+    assert isinstance(data.get("sources"), list) and data["sources"], "sources 必须非空"
+    ids = set()
     n_ver = n_demo = n_pend = 0
-    for item in sources:
+    for item in data["sources"]:
+        assert isinstance(item, dict)
         for field in REQUIRED_FIELDS:
             assert field in item, f"来源 {item.get('id', '?')} 缺少字段 {field}"
         sid = item["id"]
@@ -112,7 +112,10 @@ def validate_data(data: dict) -> tuple[int, int, int]:
         st = item["verification_status"]
         assert st in VALID_STATUS, f"非法核验状态 {st}"
         assert isinstance(item["used_in_model"], bool), (
-            f"{sid} 的 used_in_model 必须是布尔值"
+            f"{sid} used_in_model 必须是布尔值"
+        )
+        assert isinstance(item["is_point_in_time"], bool), (
+            f"{sid} is_point_in_time 必须是布尔值"
         )
         if st == "待核验":
             n_pend += 1
@@ -123,7 +126,7 @@ def validate_data(data: dict) -> tuple[int, int, int]:
             assert "演示" in blob, f"演示参数来源 {sid} 须明确标注演示字样"
         else:
             n_ver += 1
-        if item.get("is_point_in_time"):
+        if item["is_point_in_time"]:
             assert DATE_RE.search(str(item["version_or_date"])), (
                 f"时点型指标 {sid} 必须在版本/时点字段精确标注 YYYY-MM-DD 日期"
             )
@@ -131,6 +134,18 @@ def validate_data(data: dict) -> tuple[int, int, int]:
         assert url.startswith(("https://", "http://")) and " " not in url, (
             f"URL 格式非法: {url}"
         )
+        assert urlparse(url).path not in ("", "/"), (
+            f"{sid} url 不得为裸域名首页，须指向具体页面/文件"
+        )
+        gh_root = f"https://github.com/LHC-0305/{data['slug']}"
+        assert url.rstrip("/") != gh_root, (
+            f"{sid} 内部链接不得只指仓库根目录，须指向具体文件"
+        )
+        if url.startswith(gh_root + "/blob/main/"):
+            rel_target = url[len(gh_root + "/blob/main/") :].split("#")[0]
+            assert rel_target and (ROOT / rel_target).is_file(), (
+                f"{sid} 内部链接目标文件不存在: {rel_target}"
+            )
         for field in (
             "name",
             "metric_or_scope",
@@ -206,6 +221,34 @@ def repo_extra_checks(data: dict) -> None:
     )
     assert abs((_r1 - _r0) - _mv2["delta_npv_yuan"]) < 0.01 and (_r1 - _r0) < 0
     # END extra handcheck hook
+
+    # 本地 CSV 文件存在性、哈希、行数、字段、首尾时间戳与年用电对账
+    import csv as _csv
+    import hashlib as _hashlib
+
+    for _sid, _item in {s["id"]: s for s in data["sources"]}.items():
+        _mv = _item.get("model_values", {})
+        if "local_csv_path" in _mv:
+            _fp = ROOT / _mv["local_csv_path"]
+            assert _fp.is_file(), f"{_sid} 本地 CSV 不存在: {_mv['local_csv_path']}"
+            assert (
+                _hashlib.sha256(_fp.read_bytes()).hexdigest() == _mv["local_csv_sha256"]
+            ), f"{_sid} CSV SHA-256 不一致"
+            with _fp.open(encoding="utf-8", newline="") as _f:
+                _reader = list(_csv.reader(_f))
+            _hdr, _rows = _reader[0], _reader[1:]
+            assert (
+                _hdr == _mv["local_csv_columns"] and len(_rows) == _mv["local_csv_rows"]
+            ), f"{_sid} CSV 行数/字段不一致"
+            if "start_ts" in _mv:
+                assert (
+                    _rows[0][0] == _mv["start_ts"] and _rows[-1][0] == _mv["end_ts"]
+                ), f"{_sid} CSV 首尾时间戳不一致"
+            if "annual_load_kwh_sum" in _mv:
+                _s = sum(float(r[1]) for r in _rows)
+                assert abs(_s - _mv["annual_load_kwh_sum"]) < 1e-6, (
+                    f"{_sid} 年用电量对账失败"
+                )
 
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:

@@ -160,7 +160,7 @@ max  A·S_1 − B·CAPEX − replacement_term·C_bat
 - 两部制电价专题：`python scripts/run_demand_case.py` 生成 `outputs/example_demand_summary.md`、`_results.xlsx`、`_candidates.csv`、`_monthly_peaks.csv`。
 - 全网格随机寻优：`python scripts/run_full_grid_robust.py` 生成 `outputs/example_robust_fullgrid.csv`、`example_fullgrid_robust_summary.md`（约 43 秒）。
 - 图表：`python scripts/make_figures.py` 生成 `docs/figures/` 下 12 张 PNG（需先运行 `run_demand_case.py` 生成月度峰值 CSV）。
-- 测试：`pytest -q`（62 个测试）；CI 在 Python 3.11 上执行。
+- 测试：`pytest -q`（65 个测试）；CI 在 Python 3.11 上执行。
 - 随机过程（蒙特卡洛、稳健选型、合成负荷）均固定随机种子，可复现。
 
 ## 9. 已知局限与路线图

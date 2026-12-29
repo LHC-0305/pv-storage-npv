@@ -38,6 +38,7 @@
 | **需量电费专题**（40 元/kW·月，两部制） | 规则削峰：1,200/1,800，NPV **1,005.0 万元**，需量电费 34.7→29.8 万/年；同容量 LP **1,134.4 万元**（需量 20.7 万/年）；联合 LP 1,200/1,928 kWh，NPV **1,136.3 万元** |
 | **日前滚动 MPC**（日末 SOC ≥ 日初） | 首年节省 **142.4 万元**（较规则 +4.6 万元），NPV **1,000.8 万元**，循环 406.5 次/年，与全年完美预见 LP 几乎一致 |
 | **全网格随机寻优**（143 候选 × 40 场景，SAA） | 确定性/均值最优 1,200/1,800（均值 953.8 万，P5 637.5 万，CVaR5 555.8 万）；**CVaR5 最优 1,200/1,500**（均值 942.5 万，P5 640.0 万，CVaR5 558.6 万） |
+**演示口径边界声明**：上表 NPV / IRR / LCOE / 回收期均为默认中国口径电价与设备造价等**演示参数**下的模型测算结果（非真实项目决算或收益承诺）；康斯坦茨行虽使用真实家庭负荷形状，其电价与造价仍为演示参数，不可外推为当地实际收益。
 
 **关键结论**：
 
@@ -103,7 +104,7 @@
 - **稳健容量选型（CVaR）**：对确定性 NPV 前 5 名候选使用共同随机数抽样（电价 σ15%、光伏/储能单价 σ10%、辐照 σ5%、负荷 σ5%，80 次），比较基准/均值/P5/CVaR5，输出确定性最优、均值最优与 CVaR5 最优。
 - **真实实测负荷示例**：内置 OPSD 2017 康斯坦茨家庭负荷（CC BY 4.0）与 NASA POWER 2017 气象，界面可直接选择「康斯坦茨 + 真实家庭负荷」，脚本一键复现并导出报告/Excel。
 - **报告与导出**：一键导出 Markdown 报告、Excel 多表工作簿（摘要/调度对照/联合优化/候选方案/电池健康/稳健选型/敏感性/年度现金流/逐时结果）与逐时 CSV。
-- **可测试**：核心模块不依赖 Streamlit/Plotly；**62 个单元测试**覆盖能量守恒、SOC/功率约束、NPV 手工对账、LCOE、IRR、回收期、循环寿命、LP 上界与守恒、联合 LP/全年 MILP、典型日聚类/MILP、雨流计数与电池健康、稳健选型/CVaR、真实负荷、需量电费、时段解析、逐年校核、POA 倾角、蒙特卡洛、寻优一致性、敏感性方向、Excel/报告导出；附 GitHub Actions CI。
+- **可测试**：核心模块不依赖 Streamlit/Plotly；**65 个单元测试**覆盖能量守恒、SOC/功率约束、NPV 手工对账、LCOE、IRR、回收期、循环寿命、LP 上界与守恒、联合 LP/全年 MILP、典型日聚类/MILP、雨流计数与电池健康、稳健选型/CVaR、真实负荷、需量电费、时段解析、逐年校核、POA 倾角、蒙特卡洛、寻优一致性、敏感性方向、Excel/报告导出；附 GitHub Actions CI。
 
 ---
 
@@ -205,7 +206,7 @@ pv-storage-npv/
 │   ├── make_figures.py         # 生成 docs/figures/ 全部图表
 │   ├── capture_screenshot.py   # 界面截图（可选）
 │   └── package_release.py      # 打包发布 zip
-├── tests/                      # pytest 单元测试（62 个）
+├── tests/                      # pytest 单元测试（65 个）
 ├── docs/
 │   ├── methodology.md          # 方法、公式、口径与局限
 │   ├── figures/                # 12 张结果图
@@ -283,12 +284,15 @@ pv-storage-npv/
 
 | 名称 | 指标 / 口径与数值 | 版本 / 时点 | 许可与使用限制 | 核验状态 | 进基准模型 | 来源链接 | 下载方式 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 公开仓定版：北京商业演示基准（1200 kW / 1800 kWh） | 默认北京场景下 1200 kW 光伏 + 1800 kWh 储能的 25 年全投资 NPV（首年模型口径）与 IRR（944.2571 万元（README 四舍五入展示 944.3 万元；IRR 21.76%）） | v0.1.0（pyproject 0.1.0）当前默认基准 | MIT License（模型结果依赖人为演示参数，非真实项目收益承诺） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-storage-npv) | 按 tests/test_data_sources.py 中的参数调用 evaluate_candidate 复算 |
-| 仓内自带北京 2023 逐时辐照与温度数据（NASA POWER） | data/beijing_2023_hourly.csv：NASA POWER 小时级辐照 ALLSKY_SFC_SW_DWN 与气温 T2M（北京坐标点）（8760 小时（2023 全年）） | 2023 年逐时数据（POWER v10 数据管线） | NASA 公开地球观测数据服务（官网开放下载；具体署名/使用条款见 https://power.larc.nasa.gov/docs/ 官方文档，本次首页片段未显示独立 CC 许可编号） | 已复核 | 是 | [原页](https://power.larc.nasa.gov/) | 运行 python scripts/fetch_nasa_power.py --lat 39.9 --lon 116.4 --year 2023 重新拉取 |
-| 默认商业负荷曲线为合成演示负荷（占比 100%） | 默认 load_scenario(city='beijing', load_kind='commercial', peak_kw=800) 使用 synthesize_load 生成的商业负荷曲线（100 % 合成演示负荷（非北京某企业实测账单负荷）） | v0.1.0 默认参数 | MIT License（合成演示数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-storage-npv) | 函数 load_scenario 默认参数自动生成 |
-| 默认分时电价与上网电价演示参数 | Tariff() 默认峰/平/谷购电价与余电上网电价（1.05 / 0.65 / 0.30 / 0.35 元/kWh（依次为峰/平/谷/上网）） | v0.1.0 默认 Tariff 参数 | MIT License（演示电价参数，非官方电价） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-storage-npv) | 界面修改电价参数或传入自定义 Tariff 对象 |
-| 北京演示口径 vs 早期沈阳竞赛口径边界声明 | 两套口径输入数据集、气象地点与约束条件不同，公开仓只发布北京演示定版口径 | v0.1.0 公开口径说明 | 竞赛原始负荷数据与未公开备赛策略不在本开源仓再分发 | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-storage-npv) | 不适用（仅作边界声明） |
+| 公开仓定版：北京商业演示基准（1200 kW / 1800 kWh） | 默认北京场景下 1200 kW 光伏 + 1800 kWh 储能的 25 年全投资 NPV（首年模型口径）与 IRR（944.2571 万元（README 四舍五入展示 944.3 万元；IRR 21.76%）） | v0.1.0（pyproject 0.1.0）当前默认基准 | MIT License（模型结果依赖人为演示参数，非真实项目收益承诺） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md) | 按 tests/test_data_sources.py 中的参数调用 evaluate_candidate 复算 |
+| 仓内自带北京 2023 逐时辐照与温度数据（NASA POWER） | data/beijing_2023_hourly.csv：NASA POWER 小时级辐照 ALLSKY_SFC_SW_DWN 与气温 T2M（北京坐标点）（8760 小时（2023 全年）） | 2023 年逐时数据（POWER v10 数据管线） | NASA ESDIS Data Use Policy（CC0 开放条款：NASA 主导任务数据未另标使用限制时按 CC0 许可，可无须事先许可复制与分发；须按 POWER 引用指南署名并在再分发时履行通知要求） | 已复核 | 是 | [原页](https://power.larc.nasa.gov/docs/services/api/) | NASA POWER 官方 API（文档页 https://power.larc.nasa.gov/docs/services/api/ ）在线拉取；本地复现脚本 python3 scripts/fetch_nasa_power.py --lat 39.90 --lon 116.40 --year 2023（或 scripts 对应北京参数），本地缓存 data/beijing_2023_hourly.csv（SHA-256: 0c1f464fe5207defd512d33e2171ae9c160cf28a36a0d7c9f32fb0b50c9eeb78） |
+| 默认商业负荷曲线为合成演示负荷（占比 100%） | 默认 load_scenario(city='beijing', load_kind='commercial', peak_kw=800) 使用 synthesize_load 生成的商业负荷曲线（100 % 合成演示负荷（非北京某企业实测账单负荷）） | v0.1.0 默认参数 | MIT License（合成演示数据） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-storage-npv/blob/main/src/pvstorage/profiles.py) | 函数 load_scenario 默认参数自动生成 |
+| 默认分时电价与上网电价演示参数 | Tariff() 默认峰/平/谷购电价与余电上网电价（1.05 / 0.65 / 0.30 / 0.35 元/kWh（依次为峰/平/谷/上网）） | v0.1.0 默认 Tariff 参数 | MIT License（演示电价参数，非官方电价） | 演示参数 | 是 | [原页](https://github.com/LHC-0305/pv-storage-npv/blob/main/src/pvstorage/profiles.py) | 界面修改电价参数或传入自定义 Tariff 对象 |
+| 北京演示口径 vs 早期沈阳竞赛口径边界声明 | 两套口径输入数据集、气象地点与约束条件不同，公开仓只发布北京演示定版口径 | v0.1.0 公开口径说明 | 竞赛原始负荷数据与未公开备赛策略不在本开源仓再分发 | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md) | 不适用（仅作边界声明） |
 | 国家分时电价机制政策背景（发改价格〔2021〕1093号） | 峰谷价差 4:1/3:1 与尖峰上浮 ≥20% 的国家指导原则（仅行业背景）（4:1 / 3:1 指导价差比） | 2021-07-29 发布 | 政府公开政策文件 | 已复核 | 否 | [原页](https://www.ndrc.gov.cn/xxgk/zcfb/tz/202107/t20210729_1292067.html) | 打开官方原页查阅 |
-| NPV 折现公式手算对账例 | 现金流 [-100, 60, 60] 万元、折现率 10% 的手算 NPV 与 finance._npv_at_rate 输出一致（4.132231404958677 万元） | v0.1.0 | MIT License（手算演示算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-storage-npv) | 调用 _npv_at_rate([-100,60,60], 0.10) |
-| 负结果记录：无峰谷价差（全天平电价）下配置储能导致 NPV 净损失 | 反事实压力情景：将全天电价固定为平段 0.65 元/kWh（消除峰谷价差）后，1200 kW 光伏配 1800 kWh 储能相对不配储的 NPV 增量（-247.9149 万元（精确 -2,479,149.22 元；不配储 624.65 万元 vs 配储 376.73 万元）） | v0.1.0 反事实演示参数 | MIT License（反事实压力演示结果） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-storage-npv) | 以 price_profile 全置 0.65 元/kWh 分别调用 battery_kwh=0 与 1800 对比 |
+| NPV 折现公式手算对账例 | 现金流 [-100, 60, 60] 万元、折现率 10% 的手算 NPV 与 finance._npv_at_rate 输出一致（4.132231404958677 万元） | v0.1.0 | MIT License（手算演示算例） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md) | 调用 _npv_at_rate([-100,60,60], 0.10) |
+| 负结果记录：无峰谷价差（全天平电价）下配置储能导致 NPV 净损失 | 反事实压力情景：将全天电价固定为平段 0.65 元/kWh（消除峰谷价差）后，1200 kW 光伏配 1800 kWh 储能相对不配储的 NPV 增量（-247.9149 万元（精确 -2,479,149.22 元；不配储 624.65 万元 vs 配储 376.73 万元）） | v0.1.0 反事实演示参数 | MIT License（反事实压力演示结果） | 演示参数 | 否 | [原页](https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md) | 以 price_profile 全置 0.65 元/kWh 分别调用 battery_kwh=0 与 1800 对比 |
+| 上海 2023 年逐时气象缓存 CSV（NASA POWER，非负荷数据） | 字段 timestamp,ghi_w_m2,temp_c；时间范围 2023-01-01 00:00 至 2023-12-31 23:00 共 8,760 小时；模型用途：上海城市可选算例的气象输入（水平辐照与气温），非负荷/电价数据，不进默认北京基准算例（8,760 行（2 个气象列 ghi_w_m2 / temp_c） 行 / W/m² / °C） | 气象数据年份 2023 年（2023-01-01 至 2023-12-31） | NASA ESDIS Data Use Policy（未另标限制的 NASA 任务数据按 CC0 开放；引用须按 POWER Referencing Guide 署名并履行再分发通知请求） | 已复核 | 否 | [原页](https://power.larc.nasa.gov/docs/services/api/) | 本地文件 data/shanghai_2023_hourly.csv（SHA-256: a112ba84314cc9915de6bbff0fc79153e3ac22edf357595c7a34372a9de8bc5e）；官方重下脚本：python3 scripts/fetch_nasa_power.py --lat 31.23 --lon 121.47 --year 2023 |
+| 康斯坦茨 2017 年逐时气象缓存 CSV（NASA POWER，非负荷数据） | 字段 timestamp,ghi_w_m2,temp_c；时间范围 2017-01-01 00:00 至 2017-12-31 23:00 共 8,760 小时；模型用途：康斯坦茨真实家庭负荷首屏案例的气象输入（与 OPSD 实测负荷 CSV 配套），非电价数据（8,760 行（2 个气象列 ghi_w_m2 / temp_c） 行 / W/m² / °C） | 气象数据年份 2017 年（2017-01-01 至 2017-12-31） | NASA ESDIS Data Use Policy（未另标限制的 NASA 任务数据按 CC0 开放；引用须按 POWER Referencing Guide 署名并履行再分发通知请求） | 已复核 | 是 | [原页](https://power.larc.nasa.gov/docs/services/api/) | 本地文件 data/konstanz_2017_hourly.csv（SHA-256: fdda2353224a110d07062759f57d1f5ee4280e520176f02e1a8b4cb8fda104ca）；由 scripts/fetch_nasa_power.py 按康斯坦茨坐标（47.66N, 9.18E，2017 年）生成 |
+| 康斯坦茨真实家庭小时负荷（OPSD Household Data 2020-04-15，源列 DE_KN_residential5_grid_import） | 本地负荷 CSV 字段 timestamp,load_kw；时间范围 2017-01-01 00:00 至 2017-12-31 23:00 共 8,760 小时；由累计电表读数（kWh）一阶差分并截负值为 0 得到小时负荷，年用电 2,797.467 kWh（README 显示 2,797.5 kWh）；模型用途：康斯坦茨真实家庭负荷首屏案例负荷输入（6 kW 光伏+2 kWh 储能算例）（年用电 2,797.467 kWh（8,760 行小时负荷，源列 DE_KN_residential5_grid_import） kWh（小时电量/平均功率数值）） | 数据包版本 2020-04-15 (latest)，负荷数据年份 2017 年 | CC BY 4.0（官方包页 Data license 标注 Creative Commons Attribution-International，包元数据 datapackage.json 中 licenses[0] 为 id=CC-BY-4.0 / url=https://creativecommons.org/licenses/by/4.0/） | 已复核 | 是 | [原页](https://data.open-power-system-data.org/household_data/) | 官方 60 分钟数据 CSV 直链 https://data.open-power-system-data.org/household_data/2020-04-15/household_data_60min_singleindex.csv （官方包页：https://data.open-power-system-data.org/household_data/ ，元数据：https://data.open-power-system-data.org/household_data/2020-04-15/datapackage.json ）；本地生成脚本 python3 scripts/make_real_load_example.py，生成文件 examples/load_konstanz_household5_2017.csv（SHA-256: 831be5bbbbc0938d8f608d0e75af889f898020610e32f939b6fec5d446558b83）；算例复算 python3 scripts/run_real_household.py |
 <!-- END:DATA_SOURCE_TABLE -->

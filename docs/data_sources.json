@@ -11,7 +11,7 @@
       "value": 944.2571,
       "unit": "万元（README 四舍五入展示 944.3 万元；IRR 21.76%）",
       "source_org": "本仓核心模型实跑结果（基于下方演示参数组合）",
-      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "url": "https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md",
       "version_or_date": "v0.1.0（pyproject 0.1.0）当前默认基准",
       "license": "MIT License（模型结果依赖人为演示参数，非真实项目收益承诺）",
       "download_method": "按 tests/test_data_sources.py 中的参数调用 evaluate_candidate 复算",
@@ -22,7 +22,8 @@
         "pv_kw": 1200.0,
         "battery_kwh": 1800.0,
         "npv_wan_rounded": 944.3
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "nasa_power_beijing_2023",
@@ -31,13 +32,26 @@
       "value": 8760,
       "unit": "小时（2023 全年）",
       "source_org": "NASA Langley Research Center POWER 项目",
-      "url": "https://power.larc.nasa.gov/",
+      "url": "https://power.larc.nasa.gov/docs/services/api/",
       "version_or_date": "2023 年逐时数据（POWER v10 数据管线）",
-      "license": "NASA 公开地球观测数据服务（官网开放下载；具体署名/使用条款见 https://power.larc.nasa.gov/docs/ 官方文档，本次首页片段未显示独立 CC 许可编号）",
-      "download_method": "运行 python scripts/fetch_nasa_power.py --lat 39.9 --lon 116.4 --year 2023 重新拉取",
+      "license": "NASA ESDIS Data Use Policy（CC0 开放条款：NASA 主导任务数据未另标使用限制时按 CC0 许可，可无须事先许可复制与分发；须按 POWER 引用指南署名并在再分发时履行通知要求）",
+      "download_method": "NASA POWER 官方 API（文档页 https://power.larc.nasa.gov/docs/services/api/ ）在线拉取；本地复现脚本 python3 scripts/fetch_nasa_power.py --lat 39.90 --lon 116.40 --year 2023（或 scripts 对应北京参数），本地缓存 data/beijing_2023_hourly.csv（SHA-256: 0c1f464fe5207defd512d33e2171ae9c160cf28a36a0d7c9f32fb0b50c9eeb78）",
       "verification_status": "已复核",
       "used_in_model": true,
-      "evidence_note": "已打开 NASA POWER 官方首页与文档页确认其为 NASA 公开太阳与气象数据服务（POWER Data v10）；仓内脚本记录 API 端点与参数，随仓 CSV 为该公开接口导出结果（具体许可标识字符串未在抓取首屏出现，故如实注明以官方 Data Policy 为准）。"
+      "evidence_note": "已在线核对三处官方原文：①POWER API 文档页 https://power.larc.nasa.gov/docs/services/api/ （具体 API 文档而非首页）；②NASA ESDIS 官方《Data Use Policy》 https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-policy 原文：\"Unless the content is marked with a use restriction or license, data provided from a NASA led mission are licensed as Creative Commons Zero (CC0)\"，并明确 \"NASA material may be reproduced and distributed without further permission from NASA\"；③POWER Referencing Guide https://power.larc.nasa.gov/docs/referencing/ （POWER 由 NASA Earth Science Division 资助且未另标使用限制许可，其再分发通知请求见 https://power.larc.nasa.gov/docs/referencing/#redistribution-notification ）。本地缓存 data/beijing_2023_hourly.csv 字段 timestamp,ghi_w_m2,temp_c，2023-01-01 00:00 至 2023-12-31 23:00 共 8,760 行，为默认基准气象输入。",
+      "is_point_in_time": false,
+      "model_values": {
+        "local_csv_path": "data/beijing_2023_hourly.csv",
+        "local_csv_sha256": "0c1f464fe5207defd512d33e2171ae9c160cf28a36a0d7c9f32fb0b50c9eeb78",
+        "local_csv_rows": 8760,
+        "local_csv_columns": [
+          "timestamp",
+          "ghi_w_m2",
+          "temp_c"
+        ],
+        "start_ts": "2023-01-01 00:00",
+        "end_ts": "2023-12-31 23:00"
+      }
     },
     {
       "id": "synthetic_commercial_load",
@@ -46,13 +60,15 @@
       "value": 100,
       "unit": "% 合成演示负荷（非北京某企业实测账单负荷）",
       "source_org": "本仓 profiles.py 合成负荷发生器（固定种子 seed=42）",
-      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "url": "https://github.com/LHC-0305/pv-storage-npv/blob/main/src/pvstorage/profiles.py",
       "version_or_date": "v0.1.0 默认参数",
       "license": "MIT License（合成演示数据）",
       "download_method": "函数 load_scenario 默认参数自动生成",
       "verification_status": "演示参数",
       "used_in_model": true,
-      "evidence_note": "默认 8760 h 负荷全部由确定性物理/时段合成函数生成（seed=42），非企业电表实测；仓内另提供真实公开家庭负荷示例文件（examples/ 内）作为对照入口。"
+      "evidence_note": "默认 8760 h 负荷全部由确定性物理/时段合成函数生成（seed=42），非企业电表实测；仓内另提供真实公开家庭负荷示例文件（examples/ 内）作为对照入口。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "demo_tariff_prices",
@@ -61,7 +77,7 @@
       "value": "1.05 / 0.65 / 0.30 / 0.35",
       "unit": "元/kWh（依次为峰/平/谷/上网）",
       "source_org": "本模型人为设定的演示分时电价（非北京市发改委现行目录电价公告）",
-      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "url": "https://github.com/LHC-0305/pv-storage-npv/blob/main/src/pvstorage/profiles.py",
       "version_or_date": "v0.1.0 默认 Tariff 参数",
       "license": "MIT License（演示电价参数，非官方电价）",
       "download_method": "界面修改电价参数或传入自定义 Tariff 对象",
@@ -73,7 +89,8 @@
         "flat_price": 0.65,
         "valley_price": 0.3,
         "feed_in_price": 0.35
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "shenyang_competition_boundary",
@@ -82,13 +99,15 @@
       "value": null,
       "unit": "",
       "source_org": "本仓口径管理声明",
-      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "url": "https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md",
       "version_or_date": "v0.1.0 公开口径说明",
       "license": "竞赛原始负荷数据与未公开备赛策略不在本开源仓再分发",
       "download_method": "不适用（仅作边界声明）",
       "verification_status": "演示参数",
       "used_in_model": false,
-      "evidence_note": "早期沈阳竞赛方案使用独立的沈阳负荷样本集、当地电价/气象及特定评分边界，其增量收益与本公开仓北京演示 NPV（944.3 万元）属于不同问题设定，严禁混用、相互推导或拼成同一指标表；本公开仓代码、文档与默认图表统一以北京演示口径为准。"
+      "evidence_note": "早期沈阳竞赛方案使用独立的沈阳负荷样本集、当地电价/气象及特定评分边界，其增量收益与本公开仓北京演示 NPV（944.3 万元）属于不同问题设定，严禁混用、相互推导或拼成同一指标表；本公开仓代码、文档与默认图表统一以北京演示口径为准。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "ndrc_1093_bg_pvsto",
@@ -103,7 +122,9 @@
       "download_method": "打开官方原页查阅",
       "verification_status": "已复核",
       "used_in_model": false,
-      "evidence_note": "本次在线打开官方页复核文号与数值；属国家指导原则，非本仓默认演示电价 1.05/0.65/0.30 的来源。"
+      "evidence_note": "本次在线打开官方页复核文号与数值；属国家指导原则，非本仓默认演示电价 1.05/0.65/0.30 的来源。",
+      "is_point_in_time": false,
+      "model_values": {}
     },
     {
       "id": "hand_npv_discount_check",
@@ -112,7 +133,7 @@
       "value": 4.132231404958677,
       "unit": "万元",
       "source_org": "pvstorage.finance._npv_at_rate",
-      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "url": "https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md",
       "version_or_date": "v0.1.0",
       "license": "MIT License（手算演示算例）",
       "download_method": "调用 _npv_at_rate([-100,60,60], 0.10)",
@@ -121,7 +142,8 @@
       "evidence_note": "手算 NPV = -100 + 60/1.1 + 60/1.21 = 4.132231404958677 万元；与仓内折现函数实算结果误差 < 1e-12（标准手算演示算例）。",
       "model_values": {
         "npv_wan": 4.132231404958677
-      }
+      },
+      "is_point_in_time": false
     },
     {
       "id": "negative_result_zero_price_spread",
@@ -130,7 +152,7 @@
       "value": -247.9149,
       "unit": "万元（精确 -2,479,149.22 元；不配储 624.65 万元 vs 配储 376.73 万元）",
       "source_org": "本仓 evaluate_candidate 实跑反事实对比",
-      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "url": "https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md",
       "version_or_date": "v0.1.0 反事实演示参数",
       "license": "MIT License（反事实压力演示结果）",
       "download_method": "以 price_profile 全置 0.65 元/kWh 分别调用 battery_kwh=0 与 1800 对比",
@@ -141,6 +163,98 @@
         "npv_no_batt_yuan": 6246463.911468286,
         "npv_with_batt_yuan": 3767314.695250187,
         "delta_npv_yuan": -2479149.216218099
+      },
+      "is_point_in_time": false
+    },
+    {
+      "id": "shanghai_nasa_power_2023_csv",
+      "name": "上海 2023 年逐时气象缓存 CSV（NASA POWER，非负荷数据）",
+      "metric_or_scope": "字段 timestamp,ghi_w_m2,temp_c；时间范围 2023-01-01 00:00 至 2023-12-31 23:00 共 8,760 小时；模型用途：上海城市可选算例的气象输入（水平辐照与气温），非负荷/电价数据，不进默认北京基准算例",
+      "value": "8,760 行（2 个气象列 ghi_w_m2 / temp_c）",
+      "unit": "行 / W/m² / °C",
+      "source_org": "NASA POWER 项目（NASA Langley / Earth Science Division）",
+      "url": "https://power.larc.nasa.gov/docs/services/api/",
+      "version_or_date": "气象数据年份 2023 年（2023-01-01 至 2023-12-31）",
+      "license": "NASA ESDIS Data Use Policy（未另标限制的 NASA 任务数据按 CC0 开放；引用须按 POWER Referencing Guide 署名并履行再分发通知请求）",
+      "download_method": "本地文件 data/shanghai_2023_hourly.csv（SHA-256: a112ba84314cc9915de6bbff0fc79153e3ac22edf357595c7a34372a9de8bc5e）；官方重下脚本：python3 scripts/fetch_nasa_power.py --lat 31.23 --lon 121.47 --year 2023",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "is_point_in_time": false,
+      "evidence_note": "核对本地 CSV 字段、行数、首尾时间戳与 SHA-256，并核到 NASA POWER API 文档与 ESDIS CC0 许可政策原文（许可原文依据：NASA ESDIS Data Use Policy https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-policy （CC0 条款原文）+ POWER API 文档 https://power.larc.nasa.gov/docs/services/api/ + POWER 引用指南 https://power.larc.nasa.gov/docs/referencing/ 。）。上海 CSV 为气象数据而非负荷，README 与上海案例口径一致。",
+      "model_values": {
+        "local_csv_path": "data/shanghai_2023_hourly.csv",
+        "local_csv_sha256": "a112ba84314cc9915de6bbff0fc79153e3ac22edf357595c7a34372a9de8bc5e",
+        "local_csv_rows": 8760,
+        "local_csv_columns": [
+          "timestamp",
+          "ghi_w_m2",
+          "temp_c"
+        ],
+        "start_ts": "2023-01-01 00:00",
+        "end_ts": "2023-12-31 23:00"
+      }
+    },
+    {
+      "id": "konstanz_nasa_power_2017_csv",
+      "name": "康斯坦茨 2017 年逐时气象缓存 CSV（NASA POWER，非负荷数据）",
+      "metric_or_scope": "字段 timestamp,ghi_w_m2,temp_c；时间范围 2017-01-01 00:00 至 2017-12-31 23:00 共 8,760 小时；模型用途：康斯坦茨真实家庭负荷首屏案例的气象输入（与 OPSD 实测负荷 CSV 配套），非电价数据",
+      "value": "8,760 行（2 个气象列 ghi_w_m2 / temp_c）",
+      "unit": "行 / W/m² / °C",
+      "source_org": "NASA POWER 项目（NASA Langley / Earth Science Division）",
+      "url": "https://power.larc.nasa.gov/docs/services/api/",
+      "version_or_date": "气象数据年份 2017 年（2017-01-01 至 2017-12-31）",
+      "license": "NASA ESDIS Data Use Policy（未另标限制的 NASA 任务数据按 CC0 开放；引用须按 POWER Referencing Guide 署名并履行再分发通知请求）",
+      "download_method": "本地文件 data/konstanz_2017_hourly.csv（SHA-256: fdda2353224a110d07062759f57d1f5ee4280e520176f02e1a8b4cb8fda104ca）；由 scripts/fetch_nasa_power.py 按康斯坦茨坐标（47.66N, 9.18E，2017 年）生成",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "is_point_in_time": false,
+      "evidence_note": "核对本地 CSV 字段、行数、首尾时间戳与 SHA-256，并核到 NASA POWER API 文档与 ESDIS CC0 许可政策原文（许可原文依据：NASA ESDIS Data Use Policy https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-policy （CC0 条款原文）+ POWER API 文档 https://power.larc.nasa.gov/docs/services/api/ + POWER 引用指南 https://power.larc.nasa.gov/docs/referencing/ 。）。该 CSV 为康斯坦茨首屏算例的气象驱动输入，负荷由独立的 OPSD 实测 CSV 提供。",
+      "model_values": {
+        "local_csv_path": "data/konstanz_2017_hourly.csv",
+        "local_csv_sha256": "fdda2353224a110d07062759f57d1f5ee4280e520176f02e1a8b4cb8fda104ca",
+        "local_csv_rows": 8760,
+        "local_csv_columns": [
+          "timestamp",
+          "ghi_w_m2",
+          "temp_c"
+        ],
+        "start_ts": "2017-01-01 00:00",
+        "end_ts": "2017-12-31 23:00"
+      }
+    },
+    {
+      "id": "opsd_konstanz_household_load_csv",
+      "name": "康斯坦茨真实家庭小时负荷（OPSD Household Data 2020-04-15，源列 DE_KN_residential5_grid_import）",
+      "metric_or_scope": "本地负荷 CSV 字段 timestamp,load_kw；时间范围 2017-01-01 00:00 至 2017-12-31 23:00 共 8,760 小时；由累计电表读数（kWh）一阶差分并截负值为 0 得到小时负荷，年用电 2,797.467 kWh（README 显示 2,797.5 kWh）；模型用途：康斯坦茨真实家庭负荷首屏案例负荷输入（6 kW 光伏+2 kWh 储能算例）",
+      "value": "年用电 2,797.467 kWh（8,760 行小时负荷，源列 DE_KN_residential5_grid_import）",
+      "unit": "kWh（小时电量/平均功率数值）",
+      "source_org": "Open Power System Data (OPSD) Household Data 包（CoSSMic 项目 Konstanz household 5）",
+      "url": "https://data.open-power-system-data.org/household_data/",
+      "version_or_date": "数据包版本 2020-04-15 (latest)，负荷数据年份 2017 年",
+      "license": "CC BY 4.0（官方包页 Data license 标注 Creative Commons Attribution-International，包元数据 datapackage.json 中 licenses[0] 为 id=CC-BY-4.0 / url=https://creativecommons.org/licenses/by/4.0/）",
+      "download_method": "官方 60 分钟数据 CSV 直链 https://data.open-power-system-data.org/household_data/2020-04-15/household_data_60min_singleindex.csv （官方包页：https://data.open-power-system-data.org/household_data/ ，元数据：https://data.open-power-system-data.org/household_data/2020-04-15/datapackage.json ）；本地生成脚本 python3 scripts/make_real_load_example.py，生成文件 examples/load_konstanz_household5_2017.csv（SHA-256: 831be5bbbbc0938d8f608d0e75af889f898020610e32f939b6fec5d446558b83）；算例复算 python3 scripts/run_real_household.py",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "is_point_in_time": false,
+      "evidence_note": "已在线打开官方包页 https://data.open-power-system-data.org/household_data/ 核对表格 Data license 栏与版本 2020-04-15，并读取官方 datapackage.json（https://data.open-power-system-data.org/household_data/2020-04-15/datapackage.json ）确认 licenses 字段写明 CC-BY-4.0。本地 CSV 为源列一阶差分（clip lower=0）对齐 8,760 小时；电价与设备造价仍为中国口径演示参数（已在 README 首屏与表下边界声明注明）。",
+      "model_values": {
+        "source_package": "household_data_60min_singleindex.csv",
+        "source_column": "DE_KN_residential5_grid_import",
+        "local_csv_path": "examples/load_konstanz_household5_2017.csv",
+        "local_csv_sha256": "831be5bbbbc0938d8f608d0e75af889f898020610e32f939b6fec5d446558b83",
+        "local_csv_rows": 8760,
+        "local_csv_columns": [
+          "timestamp",
+          "load_kw"
+        ],
+        "start_ts": "2017-01-01 00:00",
+        "end_ts": "2017-12-31 23:00",
+        "annual_load_kwh_sum": 2797.467,
+        "readme_case_best_pv_kw": 6.0,
+        "readme_case_best_batt_kwh": 2.0,
+        "readme_case_npv_yuan_rounded": 8603,
+        "readme_case_lcoe_rounded": 0.354,
+        "readme_case_payback_years_rounded": 8.53
       }
     }
   ]
