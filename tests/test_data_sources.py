@@ -52,4 +52,5 @@ def test_beijing_vs_shenyang_scope_and_demo_share_documented() -> None:
     manifest = json.loads(
         (ROOT / "docs" / "data_sources.json").read_text(encoding="utf-8")
     )
-    assert manifest["sources"][-1]["verification_status"] == "已复核"
+    by_id = {s["id"]: s for s in manifest["sources"]}
+    assert by_id["ndrc_1093_bg_pvsto"]["verification_status"] == "已复核"

@@ -104,6 +104,44 @@
       "verification_status": "已复核",
       "used_in_model": false,
       "evidence_note": "本次在线打开官方页复核文号与数值；属国家指导原则，非本仓默认演示电价 1.05/0.65/0.30 的来源。"
+    },
+    {
+      "id": "hand_npv_discount_check",
+      "name": "NPV 折现公式手算对账例",
+      "metric_or_scope": "现金流 [-100, 60, 60] 万元、折现率 10% 的手算 NPV 与 finance._npv_at_rate 输出一致",
+      "value": 4.132231404958677,
+      "unit": "万元",
+      "source_org": "pvstorage.finance._npv_at_rate",
+      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "version_or_date": "v0.1.0",
+      "license": "MIT License（手算演示算例）",
+      "download_method": "调用 _npv_at_rate([-100,60,60], 0.10)",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "evidence_note": "手算 NPV = -100 + 60/1.1 + 60/1.21 = 4.132231404958677 万元；与仓内折现函数实算结果误差 < 1e-12（标准手算演示算例）。",
+      "model_values": {
+        "npv_wan": 4.132231404958677
+      }
+    },
+    {
+      "id": "negative_result_zero_price_spread",
+      "name": "负结果记录：无峰谷价差（全天平电价）下配置储能导致 NPV 净损失",
+      "metric_or_scope": "反事实压力情景：将全天电价固定为平段 0.65 元/kWh（消除峰谷价差）后，1200 kW 光伏配 1800 kWh 储能相对不配储的 NPV 增量",
+      "value": -247.9149,
+      "unit": "万元（精确 -2,479,149.22 元；不配储 624.65 万元 vs 配储 376.73 万元）",
+      "source_org": "本仓 evaluate_candidate 实跑反事实对比",
+      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "version_or_date": "v0.1.0 反事实演示参数",
+      "license": "MIT License（反事实压力演示结果）",
+      "download_method": "以 price_profile 全置 0.65 元/kWh 分别调用 battery_kwh=0 与 1800 对比",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "evidence_note": "实跑：不配储 NPV=6,246,463.91 元，配 1800 kWh 储能后 NPV 降至 3,767,314.70 元，增量 NPV=-2,479,149.22 元（约 -247.91 万元）。证明储能价值来源于价差而非电池本身，在无价差时效率损耗与投资运维成本净毁损价值。仅作负结果边界实证，非基准北京定版口径。",
+      "model_values": {
+        "npv_no_batt_yuan": 6246463.911468286,
+        "npv_with_batt_yuan": 3767314.695250187,
+        "delta_npv_yuan": -2479149.216218099
+      }
     }
   ]
 }

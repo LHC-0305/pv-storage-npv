@@ -166,6 +166,46 @@ def repo_extra_checks(data: dict) -> None:
     assert abs(sc.tariff.feed_in_price - mv["feed_in_price"]) < 1e-12
     assert len(sc.load_kw) == 8760
 
+    # BEGIN extra handcheck hook
+    import sys as _sys
+
+    if str(ROOT) not in _sys.path:
+        _sys.path.insert(0, str(ROOT))
+    import numpy as _np
+
+    _sys.path.insert(0, str(ROOT / "src"))
+    from pvstorage import evaluate_candidate as _eval_c
+    from pvstorage import load_scenario as _ld
+    from pvstorage import pv_yield_profile as _pv_y
+    from pvstorage.finance import _npv_at_rate
+
+    assert abs(_npv_at_rate([-100.0, 60.0, 60.0], 0.10) - 4.132231404958677) < 1e-12
+    _sc = _ld(city="beijing", load_kind="commercial", peak_kw=800.0)
+    _py = _pv_y(_sc.ghi_w_m2, _sc.temp_c, _sc.tech)
+    _fp = _np.full(len(_sc.load_kw), 0.65)
+    _kw = {
+        "pv_kw": 1200.0,
+        "pv_yield": _py,
+        "load_kw": _sc.load_kw,
+        "price": _fp,
+        "feed_in_price": _sc.tariff.feed_in_price,
+        "periods": _sc.period_profile,
+        "tech": _sc.tech,
+        "finance": _sc.finance,
+        "strategy": "tou",
+    }
+    _r0 = _eval_c(battery_kwh=0.0, **_kw).npv
+    _r1 = _eval_c(battery_kwh=1800.0, **_kw).npv
+    _mv2 = {s["id"]: s for s in data["sources"]}["negative_result_zero_price_spread"][
+        "model_values"
+    ]
+    assert (
+        abs(_r0 - _mv2["npv_no_batt_yuan"]) < 0.01
+        and abs(_r1 - _mv2["npv_with_batt_yuan"]) < 0.01
+    )
+    assert abs((_r1 - _r0) - _mv2["delta_npv_yuan"]) < 0.01 and (_r1 - _r0) < 0
+    # END extra handcheck hook
+
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:
     """若 README 已有标记块则原地替换；否则插入指定 H2 小节末尾（幂等）。"""
