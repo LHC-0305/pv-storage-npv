@@ -21,5 +21,5 @@
 ### 验证
 - 当前全量 pytest 实跑通过 **65 项**（详见最新 CI 运行结果）。
 - `scripts/run_example.py`（约 83 秒）、`scripts/run_full_grid_robust.py`（43.3 秒）、`scripts/run_real_household.py`、`scripts/run_demand_case.py` 正常生成输出；`scripts/make_figures.py` 12 张 PNG。
-- Streamlit AppTest：默认商业场景（含 MPC）0 exceptions / 0 errors（30.9 s），指标 1,200/1,800、NPV 944.3 万元，按钮含「全网格随机寻优」；全新虚拟环境实际启动 HTTP 200。
+- Streamlit AppTest：默认商业场景（含 MPC）0 exceptions / 0 errors（30.9 s），指标 1,200/1,800、NPV 944.3 万元（注：此系首发时默认 RTE 90.25% 旧效率口径的首版快照记录；现行默认 RTE 85%（NREL ATB 2025）口径下对应 NPV 为 923.4 万元，详见 README 现行基准表），按钮含「全网格随机寻优」；全新虚拟环境实际启动 HTTP 200。
 
