@@ -1,0 +1,109 @@
+{
+  "slug": "pv-storage-npv",
+  "project_version": "0.1.0",
+  "verified_on": "2026-12-29",
+  "demo_data_notice": "默认基准为北京演示定版口径：气象 100% 为自带 NASA POWER 公开数据（8,760 小时），负荷 100% 为合成商业演示曲线（seed=42），电价 1.05/0.65/0.30 元/kWh 为演示参数；NPV 944.3 万元不是收益承诺。",
+  "sources": [
+    {
+      "id": "beijing_demo_case_npv",
+      "name": "公开仓定版：北京商业演示基准（1200 kW / 1800 kWh）",
+      "metric_or_scope": "默认北京场景下 1200 kW 光伏 + 1800 kWh 储能的 25 年全投资 NPV（首年模型口径）与 IRR",
+      "value": 944.2571,
+      "unit": "万元（README 四舍五入展示 944.3 万元；IRR 21.76%）",
+      "source_org": "本仓核心模型实跑结果（基于下方演示参数组合）",
+      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "version_or_date": "v0.1.0（pyproject 0.1.0）当前默认基准",
+      "license": "MIT License（模型结果依赖人为演示参数，非真实项目收益承诺）",
+      "download_method": "按 tests/test_data_sources.py 中的参数调用 evaluate_candidate 复算",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "本次实跑 load_scenario() 默认场景 + evaluate_candidate(1200,1800) 得 NPV=9,442,570.609 元（=944.2571 万元）、IRR=21.763%，与 README 首屏 944.3 万元和 21.76% 对账一致。另有逐年衰减精细校核 NPV 938.2 万元口径，与首年近似口径差约 -6.1 万元（-0.6%），README methodology 已分列。",
+      "model_values": {
+        "pv_kw": 1200.0,
+        "battery_kwh": 1800.0,
+        "npv_wan_rounded": 944.3
+      }
+    },
+    {
+      "id": "nasa_power_beijing_2023",
+      "name": "仓内自带北京 2023 逐时辐照与温度数据（NASA POWER）",
+      "metric_or_scope": "data/beijing_2023_hourly.csv：NASA POWER 小时级辐照 ALLSKY_SFC_SW_DWN 与气温 T2M（北京坐标点）",
+      "value": 8760,
+      "unit": "小时（2023 全年）",
+      "source_org": "NASA Langley Research Center POWER 项目",
+      "url": "https://power.larc.nasa.gov/",
+      "version_or_date": "2023 年逐时数据（POWER v10 数据管线）",
+      "license": "NASA 公开地球观测数据服务（官网开放下载；具体署名/使用条款见 https://power.larc.nasa.gov/docs/ 官方文档，本次首页片段未显示独立 CC 许可编号）",
+      "download_method": "运行 python scripts/fetch_nasa_power.py --lat 39.9 --lon 116.4 --year 2023 重新拉取",
+      "verification_status": "已复核",
+      "used_in_model": true,
+      "evidence_note": "已打开 NASA POWER 官方首页与文档页确认其为 NASA 公开太阳与气象数据服务（POWER Data v10）；仓内脚本记录 API 端点与参数，随仓 CSV 为该公开接口导出结果（具体许可标识字符串未在抓取首屏出现，故如实注明以官方 Data Policy 为准）。"
+    },
+    {
+      "id": "synthetic_commercial_load",
+      "name": "默认商业负荷曲线为合成演示负荷（占比 100%）",
+      "metric_or_scope": "默认 load_scenario(city='beijing', load_kind='commercial', peak_kw=800) 使用 synthesize_load 生成的商业负荷曲线",
+      "value": 100,
+      "unit": "% 合成演示负荷（非北京某企业实测账单负荷）",
+      "source_org": "本仓 profiles.py 合成负荷发生器（固定种子 seed=42）",
+      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "version_or_date": "v0.1.0 默认参数",
+      "license": "MIT License（合成演示数据）",
+      "download_method": "函数 load_scenario 默认参数自动生成",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "默认 8760 h 负荷全部由确定性物理/时段合成函数生成（seed=42），非企业电表实测；仓内另提供真实公开家庭负荷示例文件（examples/ 内）作为对照入口。"
+    },
+    {
+      "id": "demo_tariff_prices",
+      "name": "默认分时电价与上网电价演示参数",
+      "metric_or_scope": "Tariff() 默认峰/平/谷购电价与余电上网电价",
+      "value": "1.05 / 0.65 / 0.30 / 0.35",
+      "unit": "元/kWh（依次为峰/平/谷/上网）",
+      "source_org": "本模型人为设定的演示分时电价（非北京市发改委现行目录电价公告）",
+      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "version_or_date": "v0.1.0 默认 Tariff 参数",
+      "license": "MIT License（演示电价参数，非官方电价）",
+      "download_method": "界面修改电价参数或传入自定义 Tariff 对象",
+      "verification_status": "演示参数",
+      "used_in_model": true,
+      "evidence_note": "Tariff() 默认 peak_price=1.05、flat_price=0.65、valley_price=0.30、feed_in_price=0.35 元/kWh，峰时段 (10,12) 与 (18,21)、谷时段 (23,24) 与 (0,7)。用于方法演示，测算真实项目须替换为当地电网当月代理购电/市场化电价。",
+      "model_values": {
+        "peak_price": 1.05,
+        "flat_price": 0.65,
+        "valley_price": 0.3,
+        "feed_in_price": 0.35
+      }
+    },
+    {
+      "id": "shenyang_competition_boundary",
+      "name": "北京演示口径 vs 早期沈阳竞赛口径边界声明",
+      "metric_or_scope": "两套口径输入数据集、气象地点与约束条件不同，公开仓只发布北京演示定版口径",
+      "value": null,
+      "unit": "",
+      "source_org": "本仓口径管理声明",
+      "url": "https://github.com/LHC-0305/pv-storage-npv",
+      "version_or_date": "v0.1.0 公开口径说明",
+      "license": "竞赛原始负荷数据与未公开备赛策略不在本开源仓再分发",
+      "download_method": "不适用（仅作边界声明）",
+      "verification_status": "演示参数",
+      "used_in_model": false,
+      "evidence_note": "早期沈阳竞赛方案使用独立的沈阳负荷样本集、当地电价/气象及特定评分边界，其增量收益与本公开仓北京演示 NPV（944.3 万元）属于不同问题设定，严禁混用、相互推导或拼成同一指标表；本公开仓代码、文档与默认图表统一以北京演示口径为准。"
+    },
+    {
+      "id": "ndrc_1093_bg_pvsto",
+      "name": "国家分时电价机制政策背景（发改价格〔2021〕1093号）",
+      "metric_or_scope": "峰谷价差 4:1/3:1 与尖峰上浮 ≥20% 的国家指导原则（仅行业背景）",
+      "value": "4:1 / 3:1",
+      "unit": "指导价差比",
+      "source_org": "国家发展改革委",
+      "url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202107/t20210729_1292067.html",
+      "version_or_date": "2021-07-29 发布",
+      "license": "政府公开政策文件",
+      "download_method": "打开官方原页查阅",
+      "verification_status": "已复核",
+      "used_in_model": false,
+      "evidence_note": "本次在线打开官方页复核文号与数值；属国家指导原则，非本仓默认演示电价 1.05/0.65/0.30 的来源。"
+    }
+  ]
+}
