@@ -298,6 +298,23 @@ def repo_extra_checks(data: dict) -> None:
                     f"{_sid} 年用电量对账失败"
                 )
 
+    # Model recomputation binding for Beijing demo NPV (manifest value <-> live model anti-drift)
+    src_dir = str(ROOT / "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+    from pvstorage import evaluate_candidate, load_scenario, pv_yield_profile
+    scen = load_scenario(city="beijing", load_kind="commercial", peak_kw=800.0)
+    pv_yield = pv_yield_profile(scen.ghi_w_m2, scen.temp_c, scen.tech)
+    cand = evaluate_candidate(
+        pv_kw=1200.0, battery_kwh=1800.0, pv_yield=pv_yield, load_kw=scen.load_kw,
+        price=scen.price_profile, feed_in_price=scen.tariff.feed_in_price,
+        periods=scen.period_profile, tech=scen.tech, finance=scen.finance, strategy="tou",
+    )
+    model_npv_wan = round(cand.npv / 1e4, 4)
+    bn = {s["id"]: s for s in data["sources"]}.get("beijing_demo_case_npv")
+    assert bn is not None and abs(float(bn["value"]) - model_npv_wan) < 1e-4, f"beijing_demo_case_npv value={bn['value'] if bn else None} 与模型实算 {model_npv_wan} 不一致"
+    assert "923.4" in str(bn["unit"])
+
 
 def _replace_or_insert_block(readme_text: str, full_block: str, anchor_h2: str) -> str:
     """若 README 已有标记块则原地替换；否则插入指定 H2 小节末尾（幂等）。"""

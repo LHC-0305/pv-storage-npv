@@ -8,8 +8,8 @@
       "id": "beijing_demo_case_npv",
       "name": "公开仓定版：北京商业演示基准（1200 kW / 1800 kWh）",
       "metric_or_scope": "默认北京场景下 1200 kW 光伏 + 1800 kWh 储能的 25 年全投资 NPV（首年模型口径，默认 RTE=85%）与 IRR",
-      "value": 944.2571,
-      "unit": "万元（README 四舍五入展示 923.4 万元；IRR 21.44%）",
+      "value": 923.4029,
+      "unit": "万元（模型实算 923.4029 万元，README 四舍五入展示 923.4 万元；IRR 21.44%）",
       "source_org": "本仓核心模型实跑结果（基于下方演示参数组合）",
       "url": "https://github.com/LHC-0305/pv-storage-npv/blob/main/README.md",
       "version_or_date": "v0.1.0（pyproject 0.1.0）当前默认基准",
@@ -24,7 +24,9 @@
         "npv_wan_rounded": 923.4,
         "irr_pct_rounded": 21.44,
         "ac_rte": 0.85,
-        "benchmarks_src_sha256": "73d194ee7753c8bd857a50fee31567e3be700ff089c05253638a39fc83dc7a1f"
+        "benchmarks_src_sha256": "73d194ee7753c8bd857a50fee31567e3be700ff089c05253638a39fc83dc7a1f",
+        "npv_yuan": 9234029.01,
+        "npv_wan_model_exact_round4": 923.4029
       },
       "is_point_in_time": false
     },
