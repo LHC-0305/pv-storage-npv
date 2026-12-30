@@ -1,5 +1,10 @@
 # 技术口径与变更记录
 
+## [0.2.0] - 2026-12-30
+
+- 接入磷酸铁锂储能公开锚点与参数登记：新增 `src/pvstorage/lfp_anchors.py` 与 `docs/lfp_parameter_registry.md`，汇总 Sandia/PNNL/NREL ATB/BLAST/Keil/阳光/Tesla/Naumann 等公开端点、数据集与口径边界，无来源年率不采用；`FinanceParams.battery_degradation=0.02` 与 `battery_cycle_life=6000` 演示默认值保持不变并明确标注演示假设。
+- 接入折现率与融资政策参数：新增 `src/pvstorage/finance_policy_anchors.py` 与 `docs/discount_parameter_registry.md`，落实概念六分法、LPR 与政策时点锚（as_of 与有效期说明）、136/114 号文机制参数、IEA/IRENA WACC 区间与 WACC 输入护栏；`FinanceParams.discount_rate=0.06` 演示默认值保持不变。manifest 新增来源登记并接入离线一致性守卫与测试断言。
+
 ## v0.1.0（当前 main 基准参数更新）
 
 ### 储能默认效率与寿命基准切换

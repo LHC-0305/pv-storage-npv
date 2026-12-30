@@ -49,7 +49,7 @@ from .simulate import pv_yield_profile, simulate
 from .solar import optimal_tilt, poa_irradiance
 from .uncertainty import MonteCarloResult, run_monte_carlo
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "AnalysisResult",

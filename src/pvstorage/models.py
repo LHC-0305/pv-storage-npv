@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -35,8 +35,8 @@ class Tariff:
     valley_price: float = 0.30
     feed_in_price: float = 0.35
     demand_charge_rate: float = 0.0  # CNY per kW per month, applied to monthly peak
-    peak_hours: Tuple[Tuple[int, int], ...] = ((10, 12), (18, 21))
-    valley_hours: Tuple[Tuple[int, int], ...] = ((23, 24), (0, 7))
+    peak_hours: tuple[tuple[int, int], ...] = ((10, 12), (18, 21))
+    valley_hours: tuple[tuple[int, int], ...] = ((23, 24), (0, 7))
 
     def validate(self) -> None:
         if self.mode not in ("flat", "tou"):
@@ -153,7 +153,7 @@ class FinanceParams:
     lifetime_years: int = 25
     discount_rate: float = 0.06
     pv_degradation: float = 0.005       # annual PV output degradation
-    battery_degradation: float = 0.02   # annual battery capacity fade (year-by-year check)
+    battery_degradation: float = 0.02   # annual battery capacity fade (year-by-year check)；演示假设（非有来源年率）
     price_escalation: float = 0.0       # annual retail price escalation
     om_escalation: float = 0.02         # annual O&M cost escalation
 
@@ -176,17 +176,17 @@ class Scenario:
 
     name: str
     ghi_w_m2: np.ndarray
-    temp_c: Optional[np.ndarray]
+    temp_c: np.ndarray | None
     load_kw: np.ndarray
     tariff: Tariff = field(default_factory=Tariff)
     tech: TechParams = field(default_factory=TechParams)
     finance: FinanceParams = field(default_factory=FinanceParams)
-    timestamps: Optional[np.ndarray] = None
+    timestamps: np.ndarray | None = None
     latitude_deg: float = 39.9
     tilt_deg: float = 0.0
     azimuth_deg: float = 0.0
     albedo: float = 0.2
-    months: Optional[np.ndarray] = field(init=False, default=None)
+    months: np.ndarray | None = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self.ghi_w_m2 = np.asarray(self.ghi_w_m2, dtype=float)
@@ -273,7 +273,7 @@ class Summary:
 @dataclass
 class DispatchResult:
     summary: Summary
-    series: Optional[dict[str, np.ndarray]] = None
+    series: dict[str, np.ndarray] | None = None
 
 
 @dataclass
@@ -282,10 +282,10 @@ class FinanceResult:
     annual_savings: float
     year1_opex: float
     npv: float
-    irr: Optional[float]
-    lcoe: Optional[float]
-    payback_simple: Optional[float]
-    payback_discounted: Optional[float]
+    irr: float | None
+    lcoe: float | None
+    payback_simple: float | None
+    payback_discounted: float | None
     discounted_cost: float
     discounted_generation: float
     cashflows: list[dict[str, float]] = field(default_factory=list)
@@ -298,10 +298,10 @@ class CandidateResult:
     pv_kw: float
     battery_kwh: float
     npv: float
-    irr: Optional[float]
-    lcoe: Optional[float]
-    payback_simple: Optional[float]
-    payback_discounted: Optional[float]
+    irr: float | None
+    lcoe: float | None
+    payback_simple: float | None
+    payback_discounted: float | None
     capex: float
     annual_savings: float
     self_consumption_rate: float
@@ -325,9 +325,9 @@ class SensitivityRow:
     change: float
     npv: float
     delta_npv: float
-    irr: Optional[float]
-    lcoe: Optional[float]
-    payback_simple: Optional[float]
+    irr: float | None
+    lcoe: float | None
+    payback_simple: float | None
 
 
 @dataclass
@@ -341,8 +341,8 @@ class JointLPResult:
     dispatch: DispatchResult
     status: str = "optimal"
     solver: str = "lp"
-    pv_step_kw: Optional[float] = None
-    battery_step_kwh: Optional[float] = None
+    pv_step_kw: float | None = None
+    battery_step_kwh: float | None = None
     solve_seconds: float = 0.0
 
 
@@ -367,19 +367,19 @@ class AnalysisResult:
     strategy: str
     pv_yield: np.ndarray
     price: np.ndarray
-    lp_dispatch: Optional[DispatchResult] = None
-    lp_finance: Optional[FinanceResult] = None
-    joint_lp: Optional[JointLPResult] = None
-    year_by_year: Optional[YearByYearResult] = None
-    milp_sizing: Optional["MILPSizingResult"] = None
-    full_year_milp: Optional[JointLPResult] = None
-    battery_health: Optional["BatteryHealthResult"] = None
-    robust_sizing: Optional["RobustSizingResult"] = None
-    mpc_dispatch: Optional[DispatchResult] = None
-    mpc_finance: Optional[FinanceResult] = None
+    lp_dispatch: DispatchResult | None = None
+    lp_finance: FinanceResult | None = None
+    joint_lp: JointLPResult | None = None
+    year_by_year: YearByYearResult | None = None
+    milp_sizing: MILPSizingResult | None = None
+    full_year_milp: JointLPResult | None = None
+    battery_health: BatteryHealthResult | None = None
+    robust_sizing: RobustSizingResult | None = None
+    mpc_dispatch: DispatchResult | None = None
+    mpc_finance: FinanceResult | None = None
 
 
-def parse_hour_ranges(text: str) -> Tuple[Tuple[int, int], ...]:
+def parse_hour_ranges(text: str) -> tuple[tuple[int, int], ...]:
     """Parse hour ranges such as ``'10-12, 18-21'`` into ``((10, 12), (18, 21))``.
 
     Empty input returns an empty tuple.  Full-width commas, Chinese semicolons
@@ -394,7 +394,7 @@ def parse_hour_ranges(text: str) -> Tuple[Tuple[int, int], ...]:
         normalized = normalized.replace(comma, ",")
     for dash in ("–", "—", "~", "～", "至"):
         normalized = normalized.replace(dash, "-")
-    ranges: list[Tuple[int, int]] = []
+    ranges: list[tuple[int, int]] = []
     for part in normalized.split(","):
         part = part.strip()
         if not part:
